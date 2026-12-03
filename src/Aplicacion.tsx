@@ -13,6 +13,7 @@ import { RoomViewport } from './interfaz/VisorSalas';
 import { ErrorBoundary } from './interfaz/ControladorErrores';
 import { NoticeToast } from './interfaz/AvisoNotificacion';
 import { WelcomeScreen } from './interfaz/PantallaBienvenida';
+import { PaginaBienvenidaAviso } from './interfaz/PaginaBienvenidaAviso';
 import { BottomStatusBar } from './interfaz/BarraEstado';
 import { useExportActions } from './ganchos/useAccionesExportar';
 import { useGlobalShortcuts } from './ganchos/useAtajosTeclado';
@@ -64,6 +65,7 @@ export const App: React.FC = () => {
   const [viewMode, setViewMode] = useState<ViewMode>(initialSnapshot.state.viewMode);
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
   const [isTheoryOpen, setIsTheoryOpen] = useState<boolean>(false);
+  const [showIntroSplash, setShowIntroSplash] = useState<boolean>(true);
   const [isWelcomeOpen, setIsWelcomeOpen] = useState<boolean>(!initialSnapshot.openedFromUrl);
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [isLeftPanelOpen, setIsLeftPanelOpen] = useState<boolean>(true);
@@ -214,6 +216,9 @@ export const App: React.FC = () => {
 
   return (
     <div className="w-screen h-screen flex flex-col bg-[#F5F0E8] text-[#2D2A26] overflow-hidden font-sans">
+      {showIntroSplash && (
+        <PaginaBienvenidaAviso onContinue={() => setShowIntroSplash(false)} />
+      )}
       <TopNavbar
         mode={mode}
         setMode={handleSelectMode}
