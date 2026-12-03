@@ -10,7 +10,8 @@ import {
   Search,
   BookOpen,
   FlaskConical,
-  Atom
+  Atom,
+  AlertTriangle
 } from 'lucide-react';
 import { UpcLogo } from './InsigniaUPC';
 import type { SimulationMode } from '../tipos';
@@ -236,6 +237,25 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
             <span>Teoría Explicada Fácil</span>
           </button>
         </div>
+      </div>
+
+      {/* Banner de bienvenida y aviso de producto de prueba */}
+      <div className="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-amber-50/90 border border-amber-300/80 shadow-sm flex-shrink-0">
+        <div className="flex items-start sm:items-center gap-2.5">
+          <AlertTriangle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5 sm:mt-0" />
+          <div className="text-xs leading-snug text-[#2D2A26]">
+            <span className="font-bold text-amber-900">
+              ¡Bienvenido al Simulador de Electromagnetismo de la Universidad Popular del Cesar!
+            </span>{' '}
+            <span className="text-amber-900/90">
+              Este es un <strong>producto de prueba (versión preliminar)</strong> y no debe
+              considerarse una versión final; puede contener errores.
+            </span>
+          </div>
+        </div>
+        <span className="self-start sm:self-center text-[10px] font-mono font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-200/70 text-amber-900 border border-amber-300 flex-shrink-0">
+          Versión de prueba
+        </span>
       </div>
 
       {/* Grid of 6 Laboratory Rooms */}
