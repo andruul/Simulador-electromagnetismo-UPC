@@ -137,7 +137,7 @@ const LAB_ROOMS: LabRoomCard[] = [
       'Integrador simpléctico de Boris Pusher con conservación estricta de energía.',
       'Simula el Filtro de Wien, Botella Magnética, Deriva E×B y Ciclotrón.'
     ],
-    formula: 'F⃗ = q·(E⃗ + v⃗ × B⃗)',
+    formula: 'F = q · (E + v × B)',
     badge: 'WebGL 3D Orbit',
     colorScheme: {
       border: 'border-sky-500/30 hover:border-sky-500/70',

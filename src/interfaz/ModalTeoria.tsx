@@ -75,7 +75,7 @@ export const TheoryModal: React.FC<TheoryModalProps> = ({ isOpen, onClose }) => 
               El <strong>campo eléctrico E</strong> es la perturbación que una carga crea en el espacio a su alrededor:
             </p>
             <div className="p-2.5 bg-[#EDE8DF] rounded-lg border border-[#D5CEC6] font-mono text-center text-rose-700 text-xs">
-              E(r) = ∑ (k · qᵢ / rᵢ³) · r⃗ᵢ &nbsp;&nbsp;|&nbsp;&nbsp; V(r) = ∑ (k · qᵢ / rᵢ)
+              E(r) = ∑ (k · qᵢ / rᵢ³) · rᵢ &nbsp;&nbsp;|&nbsp;&nbsp; V(r) = ∑ (k · qᵢ / rᵢ)
             </div>
             <div className="text-xs text-[#6B6560] border-l-2 border-rose-400 pl-3">
               <strong>Superficies Equipotenciales:</strong> Curvas donde el voltaje es constante. El campo eléctrico siempre apunta perpendicular a ellas, en la dirección donde el potencial decrece más rápido (E = −∇V).
@@ -103,7 +103,7 @@ export const TheoryModal: React.FC<TheoryModalProps> = ({ isOpen, onClose }) => 
               El flujo eléctrico neto a través de cualquier superficie cerrada es proporcional a la carga interior neta:
             </p>
             <div className="p-2.5 bg-[#EDE8DF] rounded-lg border border-[#D5CEC6] font-mono text-center text-cyan-700 text-xs">
-              Φ_E = ∮ E⃗ · dA⃗ = Q_enc / ε₀
+              Φ_E = ∮ E · dA = Q_enc / ε₀
             </div>
             <div className="text-xs text-[#6B6560] border-l-2 border-cyan-400 pl-3">
               <strong>Regla fundamental:</strong> El flujo total no depende de la forma ni del tamaño de la superficie gaussiana, únicamente de la suma de cargas que estén encerradas en su interior.
@@ -159,7 +159,7 @@ export const TheoryModal: React.FC<TheoryModalProps> = ({ isOpen, onClose }) => 
               Campo magnético a una distancia r de un hilo conductor rectilíneo muy largo que transporta corriente I:
             </p>
             <div className="p-2.5 bg-[#EDE8DF] rounded-lg border border-[#D5CEC6] font-mono text-center text-teal-700 text-xs">
-              B = (μ₀ · I) / (2π · r) &nbsp;&nbsp;|&nbsp;&nbsp; ∮ B⃗ · dl⃗ = μ₀ · I_enc
+              B = (μ₀ · I) / (2π · r) &nbsp;&nbsp;|&nbsp;&nbsp; ∮ B · dl = μ₀ · I_enc
             </div>
             <div className="text-xs text-[#6B6560] border-l-2 border-teal-400 pl-3">
               <strong>Regla de la Mano Derecha:</strong> Si tu pulgar apunta hacia donde viaja la corriente eléctrica, tus cuatro dedos curvados señalan la dirección en la que gira el campo magnético B.
@@ -187,7 +187,7 @@ export const TheoryModal: React.FC<TheoryModalProps> = ({ isOpen, onClose }) => 
               Una partícula de carga q que viaja con velocidad v bajo campos eléctrico E y magnético B experimenta:
             </p>
             <div className="p-2.5 bg-[#EDE8DF] rounded-lg border border-[#D5CEC6] font-mono text-center text-sky-700 text-xs">
-              F⃗ = q · (E⃗ + v⃗ × B⃗)
+              F = q · (E + v × B)
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
               <div className="p-3 bg-[#F5F0E8] rounded-lg border border-[#D5CEC6]">
@@ -224,7 +224,7 @@ export const TheoryModal: React.FC<TheoryModalProps> = ({ isOpen, onClose }) => 
               El voltaje o fuerza electromotriz inducida ε depende de la rapidez con la que cambia el flujo magnético en el tiempo:
             </p>
             <div className="p-2.5 bg-[#EDE8DF] rounded-lg border border-[#D5CEC6] font-mono text-center text-purple-700 text-xs">
-              ε = −N · (dΦ_B / dt) &nbsp;&nbsp;|&nbsp;&nbsp; Φ_B = ∬ B⃗ · dA⃗
+              ε = −N · (dΦ_B / dt) &nbsp;&nbsp;|&nbsp;&nbsp; Φ_B = ∬ B · dA
             </div>
             <div className="text-xs text-[#6B6560] border-l-2 border-purple-400 pl-3">
               <strong>Ley de Lenz (el signo menos):</strong> La naturaleza se resiste al cambio: la corriente inducida genera su propio campo magnético para intentar frenar al imán que se acerca o retener al imán que se aleja.

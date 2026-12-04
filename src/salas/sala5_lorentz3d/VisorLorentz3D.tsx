@@ -11,13 +11,11 @@ import {
   ChevronDown,
   ChevronUp,
   MousePointerClick,
-  RotateCcw,
-  Globe
+  RotateCcw
 } from 'lucide-react';
 import { LorentzTelemetryHud } from './TelemetriaLorentz';
 import { InspectorParticula } from './InspectorParticula';
 import { GizmoOrientacion3D, type CameraPresetView } from './GizmoOrientacion3D';
-import { ModalAnalogiaTierra } from './ModalAnalogiaTierra';
 
 interface LorentzViewer3DProps {
   settings: Lorentz3DSettings;
@@ -35,7 +33,6 @@ const CHAMBER_HALF_Y = 22;
 const CHAMBER_HALF_Z = 30;
 const DEFAULT_PARTICLE_SPEED = 2.5;
 const DEFAULT_TRAIL_LENGTH = 750;
-let hasAutoOpenedEarthModal = false;
 
 /**
  * Construye un vector velocidad con magnitud EXACTA `speed` en la dirección de `dir`.
@@ -113,13 +110,6 @@ export const LorentzViewer3D: React.FC<LorentzViewer3DProps> = ({
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [isHudExpanded, setIsHudExpanded] = useState(false);
   const [isBottomOpen, setIsBottomOpen] = useState(true);
-  const [isEarthModalOpen, setIsEarthModalOpen] = useState(() => {
-    if (!hasAutoOpenedEarthModal) {
-      hasAutoOpenedEarthModal = true;
-      return true;
-    }
-    return false;
-  });
   const [selectedParticleId, setSelectedParticleId] = useState<string | null>(null);
   const [gizmoOrientation, setGizmoOrientation] = useState<[number, number, number, number]>([
     0, 0, 0, 1
@@ -981,22 +971,7 @@ export const LorentzViewer3D: React.FC<LorentzViewer3DProps> = ({
     }
   );
 
-  const launchEarthAnalogy = () => {
-    const built = buildPreset('earth_solar_wind');
-    if (built) {
-      pushParticleHistory(particlesRef.current);
-      simTimeRef.current = 0;
-      accumulatorRef.current = 0;
-      setSelectedParticleId(null);
-      setParticles(built.particles);
-      setSettings((s) => ({ ...s, ...built.settings }));
-      frameEarthCamera();
-    }
-    setIsEarthModalOpen(false);
-    setIsPlaying(true);
-  };
-
-  // Agregar partícula con valores predeterminados limpios (adaptados si está en Tierra vs. Viento Solar)
+  // Agregar partícula con valores predeterminados limpios (haz acotado si está en Tierra vs. Viento Solar)
   const addParticle = (chargeSign: number) => {
     pushParticleHistory(particlesRef.current);
     const newId = 'p_' + Math.random().toString(36).substring(2, 7);
@@ -1005,8 +980,8 @@ export const LorentzViewer3D: React.FC<LorentzViewer3DProps> = ({
     const pos = isEarthMode
       ? {
           x: -22,
-          y: (Math.random() - 0.5) * 2.5,
-          z: (Math.random() - 0.5) * 2.5
+          y: (Math.random() - 0.5) * 0.45,
+          z: (Math.random() - 0.5) * 1.4
         }
       : {
           x: (Math.random() - 0.5) * 4,
@@ -1123,36 +1098,7 @@ export const LorentzViewer3D: React.FC<LorentzViewer3DProps> = ({
     >
       <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
 
-      {/* Leyenda contextual superior cuando está activa la simulación Tierra vs. Viento Solar */}
-      {settings.fieldConfiguration === 'earth_dipole' && (
-        <div
-          className="hidden lg:flex absolute top-3 left-1/2 -translate-x-1/2 z-10 items-center gap-2.5 bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-xl border border-[#D5CEC6] shadow-md text-[11px] text-[#231F1C]"
-          onPointerDown={(e) => e.stopPropagation()}
-        >
-          <span className="font-bold text-sky-800">☀️ Sol → 🌍 Tierra</span>
-          <span className="text-[#D5CEC6]">|</span>
-          <span className="flex items-center gap-1">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#D95B5F]" /> Protón (+q) desviado
-          </span>
-          <span className="flex items-center gap-1">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#3E82AA]" /> Electrón (−q) opuesto
-          </span>
-          <span className="flex items-center gap-1">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#A855F7]" /> Van Allen
-          </span>
-          <span className="flex items-center gap-1">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#F59E0B]" /> UV (q=0 → Ozono)
-          </span>
-          <button
-            onClick={() => setIsEarthModalOpen(true)}
-            className="ml-1 px-2 py-0.5 rounded-md bg-sky-100 hover:bg-sky-200 text-sky-800 font-semibold border border-sky-200 cursor-pointer transition-colors"
-          >
-            Ver explicación
-          </button>
-        </div>
-      )}
-
-      {/* Inspector de partícula seleccionada o botón de acceso rápido */}
+      {/* Inspector de partícula seleccionada o botón de acceso rápido + leyenda compacta sin solapamiento */}
       {selectedParticle ? (
         <InspectorParticula
           particles={particles}
@@ -1169,18 +1115,39 @@ export const LorentzViewer3D: React.FC<LorentzViewer3DProps> = ({
           onClose={() => setSelectedParticleId(null)}
         />
       ) : (
-        <button
-          onClick={() => particles[0] && setSelectedParticleId(particles[0].id)}
-          className={`absolute top-4 left-4 z-10 flex items-center gap-1.5 backdrop-blur-md px-3 py-1.5 rounded-xl border shadow-sm text-[11px] transition-colors cursor-pointer ${
-            isStudio
-              ? 'bg-[#0F1624]/85 hover:bg-[#172033] border-white/15 text-slate-200'
-              : 'bg-white/92 hover:bg-white border-[#D5CEC6] text-[#4A4540]'
-          }`}
-          title="Haz clic en cualquier partícula en 3D o aquí para editar velocidad, ángulo θ con B, carga y masa"
+        <div
+          className="absolute top-4 left-4 z-10 flex flex-col items-start gap-2 max-w-[270px]"
+          onPointerDown={(e) => e.stopPropagation()}
         >
-          <MousePointerClick className="w-3.5 h-3.5 text-[#2D7A64]" />
-          <span>Clic en partícula (velocidad y ángulo θ)</span>
-        </button>
+          <button
+            onClick={() => particles[0] && setSelectedParticleId(particles[0].id)}
+            className="flex items-center gap-1.5 bg-white/92 hover:bg-white backdrop-blur-md px-3 py-1.5 rounded-xl border border-[#D5CEC6] shadow-sm text-[11px] text-[#4A4540] transition-colors cursor-pointer"
+            title="Haz clic en cualquier partícula en 3D o aquí para editar velocidad, ángulo θ con B, carga y masa"
+          >
+            <MousePointerClick className="w-3.5 h-3.5 text-[#2D7A64] shrink-0" />
+            <span>Clic en partícula (velocidad y ángulo θ)</span>
+          </button>
+
+          {settings.fieldConfiguration === 'earth_dipole' && (
+            <div className="bg-white/92 backdrop-blur-md px-3 py-2 rounded-xl border border-[#D5CEC6] shadow-sm text-[10.5px] text-[#231F1C] space-y-1">
+              <div className="font-bold text-sky-800">☀️ Sol → 🌍 Magnetosfera Terrestre</div>
+              <div className="grid grid-cols-2 gap-x-2.5 gap-y-0.5 text-[10px] text-[#4A4540]">
+                <span className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-[#D95B5F] shrink-0" /> Protón (+q)
+                </span>
+                <span className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-[#3E82AA] shrink-0" /> Electrón (−q)
+                </span>
+                <span className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-[#A855F7] shrink-0" /> Van Allen
+                </span>
+                <span className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-[#F59E0B] shrink-0" /> UV (q=0)
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
       )}
 
       {/* Esquina superior derecha: Gizmo 3D (X,Y,Z + î,ĵ,k̂) + Telemetría Lorentz */}
@@ -1254,15 +1221,6 @@ export const LorentzViewer3D: React.FC<LorentzViewer3DProps> = ({
           </button>
 
           <button
-            onClick={() => setIsEarthModalOpen(true)}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-300/80 transition-colors cursor-pointer font-semibold"
-            title="Abrir analogía real: La Tierra vs. el Viento Solar (Magnetosfera y fotón UV)"
-          >
-            <Globe className="w-3.5 h-3.5 text-sky-600" />
-            <span>Tierra y Viento Solar</span>
-          </button>
-
-          <button
             onClick={() => setIsBottomOpen(false)}
             className={`p-1 rounded transition-colors cursor-pointer ml-0.5 ${
               isStudio ? 'text-slate-400 hover:text-white hover:bg-white/10' : 'text-[#6B6560] hover:text-[#2D2A26] hover:bg-[#EDE8DF]'
@@ -1318,12 +1276,6 @@ export const LorentzViewer3D: React.FC<LorentzViewer3DProps> = ({
           </span>
         ))}
       </div>
-      {/* Mini ventana pedagógica: Analogía Tierra vs. Viento Solar */}
-      <ModalAnalogiaTierra
-        isOpen={isEarthModalOpen}
-        onClose={() => setIsEarthModalOpen(false)}
-        onLaunchSimulation={launchEarthAnalogy}
-      />
     </div>
   );
 };

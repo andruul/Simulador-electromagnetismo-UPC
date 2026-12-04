@@ -18,7 +18,7 @@ const ROOM_NAMES: Record<SimulationMode, { title: string; unit: string; formula:
   gauss: {
     title: 'Sala 2 • Ley de Gauss y Flujo Eléctrico Superficial',
     unit: 'Unidad 2',
-    formula: 'Φ_E = ∮ E⃗ · dA⃗ = Q_enc / ε₀'
+    formula: 'Φ_E = ∮ E · dA = Q_enc / ε₀'
   },
   capacitor: {
     title: 'Sala 3 • Capacitancia y Dieléctricos (PhET)',
@@ -28,12 +28,12 @@ const ROOM_NAMES: Record<SimulationMode, { title: string; unit: string; formula:
   magnetostatics: {
     title: 'Sala 4 • Magnetostática y Ley de Biot-Savart',
     unit: 'Unidad 4 / 6',
-    formula: 'B = (μ₀ · I) / (2π · r)  |  ∮ B⃗ · dl⃗ = μ₀ · I_enc'
+    formula: 'B = (μ₀ · I) / (2π · r)  |  ∮ B · dl = μ₀ · I_enc'
   },
   lorentz3d: {
     title: 'Sala 5 • Dinámica de Partículas 3D y Fuerza de Lorentz',
     unit: 'Unidad 5',
-    formula: 'F⃗ = q · (E⃗ + v⃗ × B⃗)  |  r_L = (m · v_⊥) / (|q| · B)'
+    formula: 'F = q · (E + v × B)  |  r_L = (m · v_⊥) / (|q| · B)'
   },
   faraday: {
     title: 'Sala 6 • Ley de Inducción de Faraday y Ley de Lenz',

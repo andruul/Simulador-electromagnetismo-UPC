@@ -19,9 +19,9 @@ interface AxisDef {
 }
 
 const AXES: AxisDef[] = [
-  { id: 'x', label: 'X', unitVec: 'î', vec: new THREE.Vector3(1, 0, 0), color: '#EF4444' },
-  { id: 'y', label: 'Y', unitVec: 'ĵ', vec: new THREE.Vector3(0, 1, 0), color: '#22C55E' },
-  { id: 'z', label: 'Z', unitVec: 'k̂', vec: new THREE.Vector3(0, 0, 1), color: '#3B82F6' }
+  { id: 'x', label: 'X', unitVec: 'i', vec: new THREE.Vector3(1, 0, 0), color: '#EF4444' },
+  { id: 'y', label: 'Y', unitVec: 'j', vec: new THREE.Vector3(0, 1, 0), color: '#22C55E' },
+  { id: 'z', label: 'Z', unitVec: 'k', vec: new THREE.Vector3(0, 0, 1), color: '#3B82F6' }
 ];
 
 /**
@@ -136,8 +136,8 @@ export const GizmoOrientacion3D: React.FC<GizmoOrientacion3DProps> = ({
         })}
       </svg>
 
-      <div className="flex items-center gap-1 -mt-1">
-        <span className="text-[8.5px] font-mono opacity-70">î·ĵ·k̂</span>
+      <div className="flex items-center gap-1.5 -mt-0.5">
+        <span className="text-[9.5px] font-semibold opacity-80">i · j · k</span>
         <button
           onClick={() => onSnapView('iso')}
           className={`px-1.5 py-0.5 rounded text-[8.5px] font-semibold border cursor-pointer transition-colors ${

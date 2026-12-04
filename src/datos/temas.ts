@@ -47,7 +47,7 @@ export const COURSE_UNITS: CourseUnit[] = [
       'Las cargas eléctricas se atraen o se repelen a distancia. Cuanto más cerca estén, más fuerte se empujan.',
     everydayExample:
       'El globo frotado contra el pelo que levanta papelitos o las pantallas que acumulan polvo por estática.',
-    keyFormula: 'F⃗ = (1 / 4πε₀) · (|q₁ · q₂| / r²) · r̂',
+    keyFormula: 'F = (1 / 4πε₀) · (|q₁ · q₂| / r²) · u_r',
     coreConcepts: ['Ley de Coulomb', 'Campo Eléctrico E', 'Principio de Superposición', 'Dipolo y Cuadrupolo'],
     mode: 'electrostatics',
     defaultPresetKey: 'dipole',
@@ -85,7 +85,7 @@ export const COURSE_UNITS: CourseUnit[] = [
       'La cantidad de campo eléctrico que sale de una superficie cerrada solo depende de cuánta carga hay encerrada dentro.',
     everydayExample:
       'Una bombilla dentro de una caja cerrada: el flujo de luz que escapa de la caja no cambia si la caja es redonda o cúbica.',
-    keyFormula: 'Φ_E = ∮ E⃗ · dA⃗ = Q_enc / ε₀',
+    keyFormula: 'Φ_E = ∮ E · dA = Q_enc / ε₀',
     coreConcepts: ['Flujo Eléctrico', 'Superficie Gaussiana', 'Carga Neta Encerrada', 'Superficies Equipotenciales'],
     mode: 'gauss',
     defaultPresetKey: 'monopole',
@@ -140,7 +140,7 @@ export const COURSE_UNITS: CourseUnit[] = [
       'El voltaje empuja a los electrones a través del conductor, y la resistencia del material intenta frenarlos.',
     everydayExample:
       'Una manguera de jardín: el voltaje es la presión del grifo, la corriente es el caudal de agua y la resistencia es el grosor del tubo.',
-    keyFormula: 'J⃗ = σ · E⃗ = n · q · v⃗_d  |  V = I · R',
+    keyFormula: 'J = σ · E = n · q · v_d  |  V = I · R',
     coreConcepts: ['Densidad de Corriente J', 'Velocidad de Arrastre', 'Ley de Ohm Microscópica', 'Partículas de Prueba'],
     mode: 'electrostatics',
     defaultPresetKey: 'capacitor',
@@ -164,7 +164,7 @@ export const COURSE_UNITS: CourseUnit[] = [
       'Los campos magnéticos nunca aumentan la velocidad de una carga, solo doblan su camino en círculos o hélices.',
     everydayExample:
       'Las auroras boreales en los polos terrestres o los tubos de rayos catódicos de los televisores antiguos.',
-    keyFormula: 'F⃗ = q · (E⃗ + v⃗ × B⃗)  |  r_L = m v_⊥ / (|q| B)',
+    keyFormula: 'F = q · (E + v × B)  |  r_L = m v_⊥ / (|q| B)',
     coreConcepts: ['Fuerza Magnética F=qv×B', 'Radio de Larmor', 'Filtro de Wien', 'Acelerador Ciclotrón', 'Botella Magnética'],
     mode: 'lorentz3d',
     defaultPresetKey: 'helix',
@@ -216,7 +216,7 @@ export const COURSE_UNITS: CourseUnit[] = [
       'Toda corriente eléctrica convierte al cable en un imán con líneas de fuerza que giran a su alrededor.',
     everydayExample:
       'Los electroimanes de grúas industriales y los motores eléctricos que hacen girar ventiladores y lavadoras.',
-    keyFormula: 'B = (μ₀ · I) / (2π · r)  |  ∮ B⃗ · dl⃗ = μ₀ · I_enc',
+    keyFormula: 'B = (μ₀ · I) / (2π · r)  |  ∮ B · dl = μ₀ · I_enc',
     coreConcepts: ['Biot-Savart', 'Ley de Ampère', 'Regla de la Mano Derecha', 'Fuerza entre Conductores', 'Solenoide'],
     mode: 'magnetostatics',
     defaultPresetKey: 'parallel_attraction',
@@ -254,7 +254,7 @@ export const COURSE_UNITS: CourseUnit[] = [
       'Mover un imán cerca de un cable genera electricidad de inmediato. Si el imán se queda quieto, la corriente se apaga.',
     everydayExample:
       'Las turbinas de represas hidroeléctricas, las cocinas de inducción y las tarjetas de transporte con chip sin contacto.',
-    keyFormula: 'ε = - dΦ_B / dt = - d/dt ∬ B⃗ · dA⃗',
+    keyFormula: 'ε = - dΦ_B / dt = - d/dt ∬ B · dA',
     coreConcepts: ['Flujo Magnético Φ_B', 'Ley de Faraday', 'Regla de Lenz', 'Corrientes de Eddy (Foucault)'],
     mode: 'faraday',
     defaultPresetKey: 'faraday',
@@ -338,7 +338,7 @@ export const TOPICS_DATABASE: TopicItem[] = [
       'Una pareja de carga positiva y negativa unidas. Es la estructura que explica cómo funciona el agua y las microondas.',
     everydayExample:
       'La molécula de agua (H₂O), cuyos dipolos giran con las ondas del microondas calentando la comida.',
-    formula: 'p⃗ = q · d⃗  |  V(r, θ) ≈ (k · p · cos θ) / r²',
+    formula: 'p = q · d  |  V(r, θ) ≈ (k · p · cos θ) / r²',
     mode: 'electrostatics',
     presetKey: 'dipole',
     category: 'electrostatics',
@@ -392,7 +392,7 @@ export const TOPICS_DATABASE: TopicItem[] = [
       'Solo las cargas dentro de la burbuja cerrada cuentan para el flujo total. Lo que esté afuera entra y sale sin aportar nada.',
     everydayExample:
       'Contar cuántas personas entran a un vagón de tren cerrado comparando las puertas de entrada y salida.',
-    formula: 'Φ_E = ∮ E⃗ · dA⃗ = Q_enc / ε₀',
+    formula: 'Φ_E = ∮ E · dA = Q_enc / ε₀',
     mode: 'gauss',
     presetKey: 'monopole',
     category: 'gauss',
@@ -410,7 +410,7 @@ export const TOPICS_DATABASE: TopicItem[] = [
       'Son como las curvas de nivel de un mapa de montaña: caminar por la curva no cuesta trabajo; bajar en perpendicular es donde más rápido caes.',
     everydayExample:
       'Curvas de altitud topográficas donde el agua fluye montaña abajo perpendicular a las líneas de igual altura.',
-    formula: 'E⃗ = - ∇V  |  W = - q · ΔV = 0  (a lo largo de la curva)',
+    formula: 'E = - ∇V  |  W = - q · ΔV = 0  (a lo largo de la curva)',
     mode: 'electrostatics',
     presetKey: 'dipole',
     category: 'electrostatics',
@@ -446,7 +446,7 @@ export const TOPICS_DATABASE: TopicItem[] = [
       'Un aislante colocado entre placas que se polariza internamente permitiendo acumular mucha más carga eléctrica.',
     everydayExample:
       'El teflón o la mica dentro de condensadores industriales para evitar chispazos y maximizar potencia.',
-    formula: 'C = κ · C₀  |  E = E₀ / κ  |  P⃗ = ε₀ (κ - 1) E⃗',
+    formula: 'C = κ · C₀  |  E = E₀ / κ  |  P = ε₀ (κ - 1) E',
     mode: 'capacitor',
     presetKey: 'glass',
     category: 'capacitor',
@@ -464,7 +464,7 @@ export const TOPICS_DATABASE: TopicItem[] = [
       'La fuerza que desvía a cualquier electrón o ion que viaje en un campo magnético, formando trayectorias curvas.',
     everydayExample:
       'El cinturón de radiación de Van Allen que desvía las partículas letales del espacio antes de llegar a nosotros.',
-    formula: 'F⃗ = q · (E⃗ + v⃗ × B⃗)  |  r_L = m v_⊥ / (|q| B)',
+    formula: 'F = q · (E + v × B)  |  r_L = m v_⊥ / (|q| B)',
     mode: 'lorentz3d',
     presetKey: 'helix',
     category: 'lorentz3d',
@@ -528,7 +528,7 @@ export const TOPICS_DATABASE: TopicItem[] = [
     title: 'Deriva E × B en Plasmas (Drift Velocity)',
     synopsis:
       'En presencia simultánea de campos E y B perpendiculares, las partículas describen cicloides y adquieren una velocidad de deriva neta perpendicular a ambos vectores.',
-    formula: 'v⃗_d = (E⃗ × B⃗) / B²',
+    formula: 'v_d = (E × B) / B²',
     mode: 'lorentz3d',
     presetKey: 'drift',
     category: 'lorentz3d',
@@ -542,7 +542,7 @@ export const TOPICS_DATABASE: TopicItem[] = [
     title: 'Ley de Biot-Savart & Campo Magnético',
     synopsis:
       'Cálculo del campo magnético dB originado por elementos diferenciales de corriente Idl. Para un conductor rectilíneo largo produce líneas concéntricas circulares.',
-    formula: 'B = (μ₀ · I) / (2π · r)  |  dB⃗ = (μ₀ / 4π) · (I dl⃗ × r̂) / r²',
+    formula: 'B = (μ₀ · I) / (2π · r)  |  dB = (μ₀ / 4π) · (I dl × u_r) / r²',
     mode: 'magnetostatics',
     presetKey: 'parallel_attraction',
     category: 'magnetostatics',
@@ -556,7 +556,7 @@ export const TOPICS_DATABASE: TopicItem[] = [
     title: 'Ley de Ampère & Conductores Paralelos',
     synopsis:
       'Circulación del campo magnético a lo largo de un lazo cerrado proporcional a la corriente neta enlazada. Dos conductores con corrientes paralelas se atraen mutuamente.',
-    formula: '∮ B⃗ · dl⃗ = μ₀ · I_enc  |  F/L = (μ₀ · I₁ · I₂) / (2π · d)',
+    formula: '∮ B · dl = μ₀ · I_enc  |  F/L = (μ₀ · I₁ · I₂) / (2π · d)',
     mode: 'magnetostatics',
     presetKey: 'parallel_attraction',
     category: 'magnetostatics',
@@ -584,7 +584,7 @@ export const TOPICS_DATABASE: TopicItem[] = [
     title: 'Ley de Faraday-Lenz & Inducción Electromagnética',
     synopsis:
       'Una variación en el flujo magnético en el tiempo genera una fuerza electromotriz inducida. El signo negativo (Lenz) refleja la oposición a la variación del flujo.',
-    formula: 'ε = - N · (dΦ_B / dt)  |  Φ_B = ∬ B⃗ · dA⃗',
+    formula: 'ε = - N · (dΦ_B / dt)  |  Φ_B = ∬ B · dA',
     mode: 'faraday',
     presetKey: 'faraday',
     category: 'faraday',

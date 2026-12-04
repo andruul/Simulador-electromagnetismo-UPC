@@ -14,7 +14,10 @@ import {
   FlaskConical,
   HelpCircle,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  BookOpen,
+  ChevronDown,
+  ChevronUp
 } from 'lucide-react';
 import { CollapsibleSection } from './SeccionPlegable';
 
@@ -91,7 +94,7 @@ const GUIDE_DATA: Record<string, GuideContent> = {
     keyConcept: 'Teorema de la Divergencia de Gauss: el flujo total que atraviesa la superficie cerrada equivale a la integral de volumen: Φ = ∮ E·dA = ∭ (∇·E) dV = Q_enc / ε₀.',
     exploreChallenge: 'En el Tetraedro o Cubo, ajusta los coeficientes del campo divergente (E = αx î + βy ĵ + γz k̂) y comprueba cómo el balance de flujo en sus caras determina la carga encerrada sin necesidad de añadir cargas puntuales.',
     labObjective: 'Comprobar numéricamente el Teorema de Gauss en 3D: Φ_neto = ∮ E · dA con tolerancia < 1% frente a la divergencia analítica.',
-    formula: 'Φ_E = ∮ E⃗ · dA⃗ = ∭ (∇ · E⃗) dV = Q_enc / ε₀',
+    formula: 'Φ_E = ∮ E · dA = ∭ (∇ · E) dV = Q_enc / ε₀',
     presets: [
       { key: 'tetra_divergent', label: 'Tetraedro Divergente 3D', desc: '4 caras en campo E = αx î + βy ĵ + γz k̂', icon: '🔺' },
       { key: 'cube_linear', label: 'Cubo en Campo Lineal', desc: 'Gradiente en X: E = (αx + β)î', icon: '🧊' },
@@ -142,7 +145,7 @@ const GUIDE_DATA: Record<string, GuideContent> = {
     keyConcept: 'F = q(E + v × B). En un campo magnético puro la partícula describe un círculo o hélice con radio de Larmor.',
     exploreChallenge: 'En el Selector de Velocidades, ¿por qué solo una partícula pasa recta mientras las otras se desvían?',
     labObjective: 'Verificar el radio de Larmor r_L = m·v_⊥ / (|q|·B) y la frecuencia ciclotrón f_c = |q|·B / (2π·m).',
-    formula: 'F⃗ = q·(E⃗ + v⃗ × B⃗)',
+    formula: 'F = q · (E + v × B)',
     presets: [
       { key: 'helix', label: 'Hélice Magnética (B puro)', desc: 'Giro circular uniforme con avance en Z', icon: '🧬' },
       { key: 'velocity_selector', label: 'Filtro de Wien (v = E/B)', desc: 'Partículas rectas vs desviadas', icon: '🎯' },
@@ -363,10 +366,10 @@ export const LeftGuidePanel: React.FC<LeftGuidePanelProps> = ({
           )}
         </CollapsibleSection>
 
-        {/* 3. 1-Click Presets: "Experimentos con 1 Clic" */}
+        {/* 3. 1-Click Presets: "Experimentos" */}
         <CollapsibleSection
-          title="Experimentos con 1 Clic"
-          subtitle="Cargar escenarios clásicos"
+          title="Experimentos"
+          subtitle="Escenarios listos en 1 clic"
           icon={<Sparkles className="w-3.5 h-3.5 text-amber-500" />}
           badge={
             <span className="text-[9px] px-1.5 py-0.2 rounded bg-[#EDE8DF] text-amber-600 font-mono border border-[#D5CEC6]">
@@ -378,29 +381,83 @@ export const LeftGuidePanel: React.FC<LeftGuidePanelProps> = ({
         >
           <div className="space-y-1.5 pt-0.5">
             {content.presets.map((p) => (
-              <button
-                key={p.key}
-                onClick={() => onApplyPreset(p.key)}
-                className="w-full text-left p-2 rounded-lg bg-white hover:bg-[#EDE8DF] border border-[#D5CEC6] hover:border-[#5B9E8A]/40 transition-all cursor-pointer group flex items-start gap-2 shadow-sm"
-              >
-                <span className="text-base leading-none p-1 bg-[#EDE8DF] rounded group-hover:scale-110 transition-transform flex-shrink-0">
-                  {p.icon}
-                </span>
-                <div className="flex-1 min-w-0">
-                  <div className="font-semibold text-[#2D2A26] group-hover:text-[#3D7A69] text-[11px] truncate">
-                    {p.label}
+              <div key={p.key} className="space-y-1">
+                <button
+                  onClick={() => onApplyPreset(p.key)}
+                  className="w-full text-left p-2 rounded-lg bg-white hover:bg-[#EDE8DF] border border-[#D5CEC6] hover:border-[#5B9E8A]/40 transition-all cursor-pointer group flex items-start gap-2 shadow-sm"
+                >
+                  <span className="text-base leading-none p-1 bg-[#EDE8DF] rounded group-hover:scale-110 transition-transform flex-shrink-0">
+                    {p.icon}
+                  </span>
+                  <div className="flex-1 min-w-0">
+                    <div className="font-semibold text-[#2D2A26] group-hover:text-[#3D7A69] text-[11px] truncate">
+                      {p.label}
+                    </div>
+                    <div className="text-[10px] text-[#6B6560] leading-tight truncate">
+                      {p.desc}
+                    </div>
                   </div>
-                  <div className="text-[10px] text-[#6B6560] leading-tight truncate">
-                    {p.desc}
-                  </div>
-                </div>
-              </button>
+                </button>
+
+                {/* Ventanita desplegable "Explicar" debajo de Tierra vs. Viento Solar */}
+                {p.key === 'earth_solar_wind' && (
+                  <EarthSolarWindExplainBox />
+                )}
+              </div>
             ))}
           </div>
         </CollapsibleSection>
 
       </div>
     </aside>
+  );
+};
+
+/**
+ * Ventanita desplegable compacta debajo del preset "Tierra vs. Viento Solar"
+ * que explica la analogía física sin bloquear ni tapar el visor 3D.
+ */
+const EarthSolarWindExplainBox: React.FC = () => {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className="pl-1">
+      <button
+        onClick={() => setOpen((prev) => !prev)}
+        className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-sky-50/90 hover:bg-sky-100 border border-sky-200/90 text-[10.5px] font-semibold text-sky-800 transition-colors cursor-pointer"
+      >
+        <span className="flex items-center gap-1.5">
+          <BookOpen className="w-3 h-3 text-sky-600" />
+          Explicar Tierra vs. Viento Solar
+        </span>
+        {open ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+      </button>
+
+      {open && (
+        <div className="mt-1 p-2.5 rounded-lg bg-[#FFFDF9] border border-sky-200 shadow-sm text-[10.5px] text-[#3A3530] space-y-2 leading-snug">
+          <div>
+            <strong className="text-teal-800 block">1. Campo magnético terrestre (Magnetosfera):</strong>
+            El núcleo metálico líquido de la Tierra genera un dipolo magnético cuyas líneas{' '}
+            <strong>B</strong> rodean el planeta de Sur a Norte, formando un escudo y botella
+            magnética natural.
+          </div>
+          <div>
+            <strong className="text-amber-800 block">2. Viento solar vs. Rayos UV:</strong>
+            El Sol lanza <strong>viento solar</strong> (protones <strong>+q</strong> y electrones{' '}
+            <strong>−q</strong>), los cuales sí se desvían porque tienen carga. En cambio, los{' '}
+            <strong>rayos UV</strong> son fotones neutros (<strong>q = 0 → F = 0</strong>): cruzan
+            recto el campo magnético y los frena la <strong>capa de ozono (O₃)</strong>.
+          </div>
+          <div>
+            <strong className="text-sky-800 block">3. Magnetismo de partículas (Lorentz):</strong>
+            La fuerza <strong>F = q(v × B)</strong> curva protones (rojos) y electrones (azules)
+            hacia lados opuestos sin tocar la Tierra, mientras atrapa partículas rebotando entre
+            polos en los <strong>Cinturones de Van Allen</strong> (morado). Prueba bajar{' '}
+            <strong>B a 0 T</strong> en el panel derecho para ver el impacto directo sin escudo.
+          </div>
+        </div>
+      )}
+    </div>
   );
 };
 

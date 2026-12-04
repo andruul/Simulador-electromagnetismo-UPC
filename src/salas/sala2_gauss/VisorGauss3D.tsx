@@ -672,7 +672,7 @@ export const Gauss3DViewer: React.FC<Gauss3DViewerProps> = ({
                 onChange={(e) => setShowArrows(e.target.checked)}
                 className="accent-[#3A7CA5]"
               />
-              <span>Flechas E⃗ 3D</span>
+              <span>Flechas E 3D</span>
             </label>
 
             <label className="flex items-center gap-1.5 cursor-pointer text-[#231F1C]">

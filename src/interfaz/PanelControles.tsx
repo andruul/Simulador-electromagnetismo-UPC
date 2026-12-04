@@ -375,8 +375,16 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
         <div className="space-y-2.5">
           {/* 1. Fields E and B */}
           <CollapsibleSection
-            title="Intensidad de Campos E y B"
-            subtitle={`Bz: ${lorentzSettings.bField.z.toFixed(1)}T | Ey: ${lorentzSettings.eField.y.toFixed(1)}N/C`}
+            title={
+              lorentzSettings.fieldConfiguration === 'earth_dipole'
+                ? 'Escudo Magnético Terrestre'
+                : 'Intensidad de Campos E y B'
+            }
+            subtitle={
+              lorentzSettings.fieldConfiguration === 'earth_dipole'
+                ? `Dipolo terrestre: ${lorentzSettings.bField.z.toFixed(1)} T (0 = sin escudo)`
+                : `Bz: ${lorentzSettings.bField.z.toFixed(1)}T | Ey: ${lorentzSettings.eField.y.toFixed(1)}N/C`
+            }
             icon={<RotateCw className="w-3.5 h-3.5 text-sky-500" />}
             badge={
               <span className="text-[9px] px-1.5 py-0.2 rounded bg-sky-100 text-sky-700 font-mono border border-sky-200">
@@ -390,7 +398,11 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
               {/* Magnetic Field B */}
               <div>
                 <div className="flex justify-between items-center text-[10px] mb-1">
-                  <span className="font-semibold text-sky-600">Campo Magnético (B_z)</span>
+                  <span className="font-semibold text-sky-600">
+                    {lorentzSettings.fieldConfiguration === 'earth_dipole'
+                      ? 'Intensidad Dipolo Tierra (B)'
+                      : 'Campo Magnético (B_z)'}
+                  </span>
                   <span className="font-mono text-[#2D2A26] font-bold">
                     {lorentzSettings.bField.z.toFixed(1)} T
                   </span>
@@ -413,29 +425,36 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
               </div>
 
               {/* Electric Field E */}
-              <div>
-                <div className="flex justify-between items-center text-[10px] mb-1">
-                  <span className="font-semibold text-rose-600">Campo Eléctrico (E_y)</span>
-                  <span className="font-mono text-[#2D2A26] font-bold">
-                    {lorentzSettings.eField.y.toFixed(1)} N/C
-                  </span>
+              {lorentzSettings.fieldConfiguration === 'earth_dipole' ||
+              lorentzSettings.fieldConfiguration === 'magnetic_bottle' ? (
+                <div className="p-2 rounded-lg bg-[#FAF7F2] border border-[#DDD5C8] text-[10px] text-[#5C554E]">
+                  En este experimento actúa únicamente el campo magnético (<strong>E = 0 N/C</strong>).
                 </div>
-                <input
-                  type="range"
-                  min="-10"
-                  max="10"
-                  step="0.5"
-                  value={lorentzSettings.eField.y}
-                  onChange={(e) => {
-                    const val = parseFloat(e.target.value);
-                    setLorentzSettings((s) => ({
-                      ...s,
-                      eField: { ...s.eField, y: val }
-                    }));
-                  }}
-                  className="w-full accent-rose-500 cursor-pointer"
-                />
-              </div>
+              ) : (
+                <div>
+                  <div className="flex justify-between items-center text-[10px] mb-1">
+                    <span className="font-semibold text-rose-600">Campo Eléctrico (E_y)</span>
+                    <span className="font-mono text-[#2D2A26] font-bold">
+                      {lorentzSettings.eField.y.toFixed(1)} N/C
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min="-10"
+                    max="10"
+                    step="0.5"
+                    value={lorentzSettings.eField.y}
+                    onChange={(e) => {
+                      const val = parseFloat(e.target.value);
+                      setLorentzSettings((s) => ({
+                        ...s,
+                        eField: { ...s.eField, y: val }
+                      }));
+                    }}
+                    className="w-full accent-rose-500 cursor-pointer"
+                  />
+                </div>
+              )}
             </div>
           </CollapsibleSection>
 
@@ -473,8 +492,16 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
 
               <label className="flex items-center justify-between p-2 rounded-lg bg-white border border-[#D5CEC6] cursor-pointer hover:bg-[#EDE8DF]">
                 <div>
-                  <span className="text-[#2D2A26] text-[11px] block">Flechas de campo 3D</span>
-                  <span className="text-[10px] text-[#6B6560]">Matriz tridimensional</span>
+                  <span className="text-[#2D2A26] text-[11px] block">
+                    {lorentzSettings.fieldConfiguration === 'earth_dipole'
+                      ? 'Líneas dipolares 3D'
+                      : 'Flechas de campo 3D'}
+                  </span>
+                  <span className="text-[10px] text-[#6B6560]">
+                    {lorentzSettings.fieldConfiguration === 'earth_dipole'
+                      ? 'Magnetosfera alrededor de la Tierra'
+                      : 'Matriz tridimensional'}
+                  </span>
                 </div>
                 <input
                   type="checkbox"
