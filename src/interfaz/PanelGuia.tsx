@@ -148,7 +148,8 @@ const GUIDE_DATA: Record<string, GuideContent> = {
       { key: 'velocity_selector', label: 'Filtro de Wien (v = E/B)', desc: 'Partículas rectas vs desviadas', icon: '🎯' },
       { key: 'drift', label: 'Deriva E × B (Cicloide)', desc: 'Movimiento característico de plasmas', icon: '〰️' },
       { key: 'magnetic_bottle', label: 'Botella Magnética', desc: 'Reflexión en extremos (Tokamak)', icon: '🍾' },
-      { key: 'cyclotron', label: 'Ciclotrón Acelerador', desc: 'Brecha de aceleración resonante', icon: '⚡' }
+      { key: 'cyclotron', label: 'Ciclotrón Acelerador', desc: 'Brecha de aceleración resonante', icon: '⚡' },
+      { key: 'earth_solar_wind', label: 'Tierra vs. Viento Solar', desc: 'Magnetosfera, Van Allen y fotón UV', icon: '🌍' }
     ]
   },
   faraday: {
