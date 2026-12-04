@@ -138,26 +138,37 @@ export const ModalAnalogiaTierra: React.FC<ModalAnalogiaTierraProps> = ({
           </div>
 
           {/* Leyenda de la simulación 3D */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
             <div className="flex items-center gap-2 p-2 rounded-lg bg-rose-50 border border-rose-200/80 text-[11px]">
               <span className="w-3 h-3 rounded-full bg-[#D95B5F] shrink-0" />
               <span>
-                <strong>Protón (+q):</strong> hélice atrapada entre polos
+                <strong>Protón solar (+q):</strong> viene del Sol y se desvía a un costado sin tocar la Tierra
               </span>
             </div>
             <div className="flex items-center gap-2 p-2 rounded-lg bg-sky-50 border border-sky-200/80 text-[11px]">
               <span className="w-3 h-3 rounded-full bg-[#3E82AA] shrink-0" />
               <span>
-                <strong>Electrón (−q):</strong> giro en sentido opuesto
+                <strong>Electrón solar (−q):</strong> se desvía hacia el costado opuesto
+              </span>
+            </div>
+            <div className="flex items-center gap-2 p-2 rounded-lg bg-purple-50 border border-purple-200/80 text-[11px]">
+              <span className="w-3 h-3 rounded-full bg-[#A855F7] shrink-0" />
+              <span>
+                <strong>Partícula Van Allen (+q):</strong> atrapada rebotando entre los polos N y S
               </span>
             </div>
             <div className="flex items-center gap-2 p-2 rounded-lg bg-amber-50 border border-amber-200/80 text-[11px]">
               <span className="w-3 h-3 rounded-full bg-amber-500 shrink-0" />
               <span>
-                <strong>Fotón UV (q = 0):</strong> pasa en línea recta
+                <strong>Fotón UV (q = 0):</strong> cruza recto el campo B y lo absorbe la Capa de Ozono
               </span>
             </div>
           </div>
+          <p className="text-[11px] text-[#5C554E] bg-[#FAF7F2] px-3 py-2 rounded-lg border border-[#E2D9CC]">
+            💡 <strong>Experimento recomendado:</strong> Una vez en la escena 3D, baja el deslizador{' '}
+            <strong>Campo Magnético (B_z) a 0.0 T</strong> en el panel derecho para ver cómo, sin
+            magnetosfera, el viento solar impacta directamente contra la Tierra.
+          </p>
         </div>
 
         {/* Pie con acciones */}

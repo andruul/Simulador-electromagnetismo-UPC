@@ -4,6 +4,7 @@ import {
   calculateLorentzForce,
   crossProduct,
   dotProduct,
+  evaluateFields,
   vectorLength
 } from '../lorentz';
 import type { Particle3D, Vector3D } from '../../tipos';
@@ -264,5 +265,56 @@ describe('Botella magnética', () => {
     // Sin campo en z el recorrido sería vz·t = 200: aquí queda reflejada en el espejo
     expect(maxAbsZ).toBeLessThan(5);
     expect(maxAbsZ).toBeGreaterThan(1);
+  });
+});
+
+describe('Dipolo magnético terrestre (Tierra vs. Viento Solar)', () => {
+  it('cumple divergencia nula ∇·B = 0 en el exterior de la Tierra (r > R_E)', () => {
+    const p0 = { x: -8, y: 3.5, z: 4.2 };
+    const h = 1e-4;
+    const bField = { x: 0, y: 0, z: 2.0 };
+    const dBx =
+      (evaluateFields({ ...p0, x: p0.x + h }, 0, 'earth_dipole', ZERO, bField).B.x -
+        evaluateFields({ ...p0, x: p0.x - h }, 0, 'earth_dipole', ZERO, bField).B.x) /
+      (2 * h);
+    const dBy =
+      (evaluateFields({ ...p0, y: p0.y + h }, 0, 'earth_dipole', ZERO, bField).B.y -
+        evaluateFields({ ...p0, y: p0.y - h }, 0, 'earth_dipole', ZERO, bField).B.y) /
+      (2 * h);
+    const dBz =
+      (evaluateFields({ ...p0, z: p0.z + h }, 0, 'earth_dipole', ZERO, bField).B.z -
+        evaluateFields({ ...p0, z: p0.z - h }, 0, 'earth_dipole', ZERO, bField).B.z) /
+      (2 * h);
+    expect(Math.abs(dBx + dBy + dBz)).toBeLessThan(1e-7);
+  });
+
+  it('desvía protones (+q) y electrones (-q) en sentidos opuestos sin tocar la Tierra, mientras el fotón UV (q=0) sigue recto', () => {
+    const bField = { x: 0, y: 0, z: 2.0 };
+    const proton = makeParticle({ x: -22, y: 0, z: 0 }, { x: 4.2, y: 0, z: 0 }, 1, 1);
+    const electron = makeParticle({ x: -22, y: 0, z: 0 }, { x: 4.2, y: 0, z: 0 }, -1, 1);
+    const uvPhoton = makeParticle({ x: -22, y: 0, z: 0 }, { x: 4.2, y: 0, z: 0 }, 0, 1);
+
+    let minDistProton = Infinity;
+    let minDistElectron = Infinity;
+    const dt = 0.01;
+    for (let i = 0; i < 450; i++) {
+      borisStep(proton, dt, i * dt, 'earth_dipole', ZERO, bField);
+      borisStep(electron, dt, i * dt, 'earth_dipole', ZERO, bField);
+      borisStep(uvPhoton, dt, i * dt, 'earth_dipole', ZERO, bField);
+      minDistProton = Math.min(minDistProton, vectorLength(proton.position));
+      minDistElectron = Math.min(minDistElectron, vectorLength(electron.position));
+    }
+
+    // Solución analítica exacta de Störmer desde r0 = 22 m: r_min² + (100/22)r_min - 100 = 0 => r_min ≈ 7.9823 m >> R_E (3.2 m)
+    const stormerExact = (-50 / 11 + Math.sqrt((50 / 11) ** 2 + 400)) / 2;
+    expect(relErr(minDistProton, stormerExact)).toBeLessThan(2e-3);
+    expect(relErr(minDistElectron, stormerExact)).toBeLessThan(2e-3);
+    // Desviación lateral opuesta (+Z vs -Z)
+    expect(proton.position.z).toBeGreaterThan(3);
+    expect(electron.position.z).toBeLessThan(-3);
+    // Fotón UV neutro no sufre desviación transversal
+    expect(uvPhoton.position.y).toBe(0);
+    expect(uvPhoton.position.z).toBe(0);
+    expect(uvPhoton.position.x).toBeLessThan(0);
   });
 });

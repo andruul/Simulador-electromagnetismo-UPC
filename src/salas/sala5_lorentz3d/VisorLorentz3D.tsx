@@ -35,6 +35,7 @@ const CHAMBER_HALF_Y = 22;
 const CHAMBER_HALF_Z = 30;
 const DEFAULT_PARTICLE_SPEED = 2.5;
 const DEFAULT_TRAIL_LENGTH = 750;
+let hasAutoOpenedEarthModal = false;
 
 /**
  * Construye un vector velocidad con magnitud EXACTA `speed` en la dirección de `dir`.
@@ -112,7 +113,13 @@ export const LorentzViewer3D: React.FC<LorentzViewer3DProps> = ({
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [isHudExpanded, setIsHudExpanded] = useState(false);
   const [isBottomOpen, setIsBottomOpen] = useState(true);
-  const [isEarthModalOpen, setIsEarthModalOpen] = useState(true);
+  const [isEarthModalOpen, setIsEarthModalOpen] = useState(() => {
+    if (!hasAutoOpenedEarthModal) {
+      hasAutoOpenedEarthModal = true;
+      return true;
+    }
+    return false;
+  });
   const [selectedParticleId, setSelectedParticleId] = useState<string | null>(null);
   const [gizmoOrientation, setGizmoOrientation] = useState<[number, number, number, number]>([
     0, 0, 0, 1
@@ -377,14 +384,126 @@ export const LorentzViewer3D: React.FC<LorentzViewer3DProps> = ({
     }
   }, [isStudio]);
 
-  // Flechas de campo 3D E y B (distribuidas en el volumen ampliado)
-  const { bField, eField, showFieldVectors } = settings;
+  // Flechas de campo 3D E y B (o Planeta Tierra + Sol + Magnetosfera dipolar en 'earth_dipole')
+  const { bField, eField, showFieldVectors, fieldConfiguration } = settings;
   useEffect(() => {
     const fieldGroup = fieldGroupRef.current;
     if (!fieldGroup) return;
 
     while (fieldGroup.children.length > 0) {
       fieldGroup.remove(fieldGroup.children[0]);
+    }
+
+    if (fieldConfiguration === 'earth_dipole') {
+      // 1. Planeta Tierra en el origen (R_E = 3.2 m)
+      const earthGeom = new THREE.SphereGeometry(3.2, 36, 36);
+      const earthMat = new THREE.MeshStandardMaterial({
+        color: 0x1d4ed8,
+        emissive: 0x0f172a,
+        roughness: 0.45,
+        metalness: 0.1
+      });
+      fieldGroup.add(new THREE.Mesh(earthGeom, earthMat));
+
+      // Malla continental / paralelos y meridianos terrestres
+      const wireGeom = new THREE.SphereGeometry(3.24, 18, 12);
+      const wireMat = new THREE.MeshBasicMaterial({
+        color: 0x34d399,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.35
+      });
+      fieldGroup.add(new THREE.Mesh(wireGeom, wireMat));
+
+      // Capa de Ozono (O₃) alrededor de la Tierra (R = 3.9 m): absorbe fotones UV (q = 0)
+      const ozoneGeom = new THREE.SphereGeometry(3.9, 32, 32);
+      const ozoneMat = new THREE.MeshBasicMaterial({
+        color: 0x38bdf8,
+        transparent: true,
+        opacity: 0.16,
+        depthWrite: false
+      });
+      fieldGroup.add(new THREE.Mesh(ozoneGeom, ozoneMat));
+
+      // Eje geomagnético Norte-Sur
+      const poleLineGeom = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(0, -5.2, 0),
+        new THREE.Vector3(0, 5.2, 0)
+      ]);
+      fieldGroup.add(
+        new THREE.Line(
+          poleLineGeom,
+          new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.6 })
+        )
+      );
+
+      // 2. Emisor Solar a la izquierda (x = -24)
+      const sunGeom = new THREE.SphereGeometry(2.0, 28, 28);
+      const sunMat = new THREE.MeshStandardMaterial({
+        color: 0xf59e0b,
+        emissive: 0xf97316,
+        emissiveIntensity: 0.85,
+        roughness: 0.3
+      });
+      const sunMesh = new THREE.Mesh(sunGeom, sunMat);
+      sunMesh.position.set(-24, 0, 0);
+      fieldGroup.add(sunMesh);
+
+      const coronaGeom = new THREE.SphereGeometry(2.75, 24, 24);
+      const coronaMat = new THREE.MeshBasicMaterial({
+        color: 0xfbbf24,
+        transparent: true,
+        opacity: 0.22,
+        depthWrite: false
+      });
+      const coronaMesh = new THREE.Mesh(coronaGeom, coronaMat);
+      coronaMesh.position.set(-24, 0, 0);
+      fieldGroup.add(coronaMesh);
+
+      // 3. Líneas analíticas del dipolo magnético terrestre: r(λ) = L · cos²(λ)
+      if (showFieldVectors && Math.abs(bField.z) > 0.05) {
+        const lScale = Math.sqrt(Math.max(0.25, Math.abs(bField.z) / 2.0));
+        const bSign = bField.z >= 0 ? 1 : -1;
+        const shells = [7.6 * lScale, 11.4 * lScale];
+        const meridians = 8;
+        const lineMat = new THREE.LineBasicMaterial({
+          color: 0x0891b2,
+          transparent: true,
+          opacity: 0.55
+        });
+        const coneGeom = new THREE.ConeGeometry(0.24, 0.7, 10);
+        const coneMat = new THREE.MeshBasicMaterial({ color: 0x06b6d4 });
+
+        for (const L of shells) {
+          if (L <= 3.4) continue;
+          const maxLat = Math.acos(Math.min(0.98, Math.sqrt(3.2 / L)));
+          for (let m = 0; m < meridians; m++) {
+            const phi = (m * Math.PI * 2) / meridians;
+            const pts: THREE.Vector3[] = [];
+            const segments = 44;
+            for (let s = 0; s <= segments; s++) {
+              const lat = -maxLat + (2 * maxLat * s) / segments;
+              const r = L * Math.cos(lat) * Math.cos(lat);
+              pts.push(
+                new THREE.Vector3(
+                  r * Math.cos(lat) * Math.cos(phi),
+                  r * Math.sin(lat),
+                  r * Math.cos(lat) * Math.sin(phi)
+                )
+              );
+            }
+            const loopGeom = new THREE.BufferGeometry().setFromPoints(pts);
+            fieldGroup.add(new THREE.Line(loopGeom, lineMat));
+
+            // Cono indicador de dirección de B en el ecuador magnético (+Y cuando B_z > 0)
+            const cone = new THREE.Mesh(coneGeom, coneMat);
+            cone.position.set(L * Math.cos(phi), 0, L * Math.sin(phi));
+            if (bSign < 0) cone.rotation.x = Math.PI;
+            fieldGroup.add(cone);
+          }
+        }
+      }
+      return;
     }
 
     if (!showFieldVectors) return;
@@ -429,7 +548,7 @@ export const LorentzViewer3D: React.FC<LorentzViewer3DProps> = ({
         }
       }
     }
-  }, [bField, eField, showFieldVectors, isStudio]);
+  }, [bField, eField, showFieldVectors, fieldConfiguration, isStudio]);
 
   // Bucle físico con acumulador de paso fijo real (Precisión Boris Pusher 100% funcional)
   useEffect(() => {
@@ -474,9 +593,26 @@ export const LorentzViewer3D: React.FC<LorentzViewer3DProps> = ({
                 settings.bField
               );
 
-              // Cámara de vacío ampliada 60×44×60 m: solo reinyecta al cruzar el borde lejano
-              // restaurando tanto la posición como la velocidad inicial exacta.
+              // En modo Tierra vs. Viento Solar: absorción de UV en Capa de Ozono (r <= 3.9 m),
+              // colisión con la superficie terrestre (r <= 3.25 m si B=0) o salida de la región solar.
+              const isEarthMode = settings.fieldConfiguration === 'earth_dipole';
+              const rEarth = isEarthMode
+                ? Math.hypot(updated.position.x, updated.position.y, updated.position.z)
+                : Infinity;
+              const hitEarthOrOzone =
+                isEarthMode &&
+                (Math.abs(updated.charge) < 1e-6 ? rEarth <= 3.9 : rEarth <= 3.25);
+              const outOfEarthBox =
+                isEarthMode &&
+                (updated.position.x > 22 ||
+                  updated.position.x < -25 ||
+                  Math.abs(updated.position.y) > 18 ||
+                  Math.abs(updated.position.z) > 22);
+
+              // Cámara de vacío ampliada 60×44×60 m: reinyecta restaurando posición y velocidad inicial.
               if (
+                hitEarthOrOzone ||
+                outOfEarthBox ||
                 Math.abs(updated.position.x) > CHAMBER_HALF_X ||
                 Math.abs(updated.position.y) > CHAMBER_HALF_Y ||
                 Math.abs(updated.position.z) > CHAMBER_HALF_Z
@@ -486,6 +622,8 @@ export const LorentzViewer3D: React.FC<LorentzViewer3DProps> = ({
                     settings.fieldConfiguration === 'velocity_selector' ||
                     settings.fieldConfiguration === 'drift'
                       ? -16
+                      : settings.fieldConfiguration === 'earth_dipole'
+                      ? -22
                       : 0,
                   y: 0,
                   z: settings.fieldConfiguration === 'uniform' ? -14 : 0
@@ -652,7 +790,12 @@ export const LorentzViewer3D: React.FC<LorentzViewer3DProps> = ({
           settings.bField
         );
         const bMag = vectorLength(B);
-        const vPerp = Math.hypot(p.velocity.x, p.velocity.y);
+        const vParallel =
+          bMag > 1e-9
+            ? (p.velocity.x * B.x + p.velocity.y * B.y + p.velocity.z * B.z) / bMag
+            : 0;
+        const vPerp =
+          bMag > 1e-9 ? Math.sqrt(Math.max(0, vMag * vMag - vParallel * vParallel)) : 0;
         const larmor =
           bMag > 0 && Math.abs(p.charge) > 1e-6
             ? (p.mass * vPerp) / (Math.abs(p.charge) * bMag)
@@ -789,34 +932,52 @@ export const LorentzViewer3D: React.FC<LorentzViewer3DProps> = ({
     if (presetName === 'earth_solar_wind') {
       return {
         settings: {
-          fieldConfiguration: 'magnetic_bottle',
+          fieldConfiguration: 'earth_dipole',
           eField: { x: 0, y: 0, z: 0 },
-          bField: { x: 0, y: 0, z: 2.2 }
+          bField: { x: 0, y: 0, z: 2.0 }
         },
         particles: [
-          // Protón solar (+q): gira y rebota entre los polos magnéticos (Cinturones de Van Allen)
-          particle('p_proton', { x: 1.4, y: 0, z: 0 }, { x: 0, y: 3.1, z: 1.2 }, '#D95B5F', 750, 1.0, 1.0),
-          // Electrón solar (-q): gira en sentido opuesto y rebota entre los polos
-          particle('p_electron', { x: -1.4, y: 0, z: 0 }, { x: 0, y: 3.1, z: -1.2 }, '#3E82AA', 750, -1.0, 1.0),
-          // Fotón UV (q = 0): atraviesa el campo magnético en línea recta sin desviarse
-          particle('p_uv_photon', { x: 0, y: 3.5, z: -16 }, { x: 0, y: 0, z: 4.0 }, '#F59E0B', 400, 0.0, 1.0)
+          // 1. Protón del viento solar (+q): viene desde el Sol (-X) hacia la Tierra y la Magnetosfera lo desvía hacia +Z
+          particle('p_proton', { x: -22, y: 0.3, z: -0.5 }, { x: 4.2, y: 0, z: 0 }, '#D95B5F', 650, 1.0, 1.0),
+          // 2. Electrón del viento solar (-q): viene desde el Sol (-X) y se desvía al flanco opuesto (-Z)
+          particle('p_electron', { x: -22, y: -0.3, z: 0.5 }, { x: 4.2, y: 0, z: 0 }, '#3E82AA', 650, -1.0, 1.0),
+          // 3. Partícula atrapada en el Cinturón de Van Allen (+q): rebota de polo a polo alrededor de la Tierra
+          particle('p_van_allen', { x: 6.5, y: 0, z: 0 }, { x: 0, y: 1.15, z: 1.65 }, '#A855F7', 750, 1.0, 1.0),
+          // 4. Rayo / Fotón UV (q = 0): no siente fuerza magnética y viaja recto hasta ser absorbido en la Capa de Ozono
+          particle('p_uv_photon', { x: -22, y: 0, z: 0 }, { x: 4.2, y: 0, z: 0 }, '#F59E0B', 350, 0.0, 1.0)
         ]
       };
     }
     return null;
   };
 
+  const frameEarthCamera = useCallback(() => {
+    const cam = cameraRef.current;
+    const controls = controlsRef.current;
+    if (cam && controls) {
+      cam.position.set(-2, 20, 34);
+      controls.target.set(-3, 0, 0);
+      controls.update();
+    }
+  }, []);
+
   usePresetRequest(
     presetRequest,
     onPresetHandled,
     (preset) => {
       const built = buildPreset(preset);
-      if (built) setParticles(built.particles);
-      if (preset === 'earth_solar_wind') setIsEarthModalOpen(true);
+      if (built) {
+        setSelectedParticleId(null);
+        setParticles(built.particles);
+      }
     },
     (preset) => {
       const built = buildPreset(preset);
       if (built) setSettings((s) => ({ ...s, ...built.settings }));
+      if (preset === 'earth_solar_wind') {
+        frameEarthCamera();
+        setIsPlaying(true);
+      }
     }
   );
 
@@ -829,29 +990,39 @@ export const LorentzViewer3D: React.FC<LorentzViewer3DProps> = ({
       setSelectedParticleId(null);
       setParticles(built.particles);
       setSettings((s) => ({ ...s, ...built.settings }));
+      frameEarthCamera();
     }
     setIsEarthModalOpen(false);
     setIsPlaying(true);
   };
 
-  // Agregar partícula con valores predeterminados limpios (2.5 m/s exactos)
+  // Agregar partícula con valores predeterminados limpios (adaptados si está en Tierra vs. Viento Solar)
   const addParticle = (chargeSign: number) => {
     pushParticleHistory(particlesRef.current);
     const newId = 'p_' + Math.random().toString(36).substring(2, 7);
+    const isEarthMode = settings.fieldConfiguration === 'earth_dipole';
     const angle = Math.random() * Math.PI * 2;
-    const pos = {
-      x: (Math.random() - 0.5) * 4,
-      y: (Math.random() - 0.5) * 3,
-      z: -14 + (Math.random() - 0.5) * 3
-    };
-    const vel = buildNormalizedVelocity(
-      {
-        x: Math.cos(angle) * 0.92,
-        y: Math.sin(angle) * 0.92,
-        z: 0.36
-      },
-      DEFAULT_PARTICLE_SPEED
-    );
+    const pos = isEarthMode
+      ? {
+          x: -22,
+          y: (Math.random() - 0.5) * 2.5,
+          z: (Math.random() - 0.5) * 2.5
+        }
+      : {
+          x: (Math.random() - 0.5) * 4,
+          y: (Math.random() - 0.5) * 3,
+          z: -14 + (Math.random() - 0.5) * 3
+        };
+    const vel = isEarthMode
+      ? { x: 4.2, y: 0, z: 0 }
+      : buildNormalizedVelocity(
+          {
+            x: Math.cos(angle) * 0.92,
+            y: Math.sin(angle) * 0.92,
+            z: 0.36
+          },
+          DEFAULT_PARTICLE_SPEED
+        );
     const newP: Particle3D = {
       id: newId,
       position: pos,
@@ -926,6 +1097,13 @@ export const LorentzViewer3D: React.FC<LorentzViewer3DProps> = ({
     simTimeRef.current = 0;
     accumulatorRef.current = 0;
     setSelectedParticleId(null);
+    if (settings.fieldConfiguration === 'earth_dipole') {
+      const built = buildPreset('earth_solar_wind');
+      if (built) {
+        setParticles(built.particles);
+        return;
+      }
+    }
     setParticles([createInitialDefaultParticle()]);
   };
 
@@ -944,6 +1122,35 @@ export const LorentzViewer3D: React.FC<LorentzViewer3DProps> = ({
       }`}
     >
       <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
+
+      {/* Leyenda contextual superior cuando está activa la simulación Tierra vs. Viento Solar */}
+      {settings.fieldConfiguration === 'earth_dipole' && (
+        <div
+          className="hidden lg:flex absolute top-3 left-1/2 -translate-x-1/2 z-10 items-center gap-2.5 bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-xl border border-[#D5CEC6] shadow-md text-[11px] text-[#231F1C]"
+          onPointerDown={(e) => e.stopPropagation()}
+        >
+          <span className="font-bold text-sky-800">☀️ Sol → 🌍 Tierra</span>
+          <span className="text-[#D5CEC6]">|</span>
+          <span className="flex items-center gap-1">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#D95B5F]" /> Protón (+q) desviado
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#3E82AA]" /> Electrón (−q) opuesto
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#A855F7]" /> Van Allen
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#F59E0B]" /> UV (q=0 → Ozono)
+          </span>
+          <button
+            onClick={() => setIsEarthModalOpen(true)}
+            className="ml-1 px-2 py-0.5 rounded-md bg-sky-100 hover:bg-sky-200 text-sky-800 font-semibold border border-sky-200 cursor-pointer transition-colors"
+          >
+            Ver explicación
+          </button>
+        </div>
+      )}
 
       {/* Inspector de partícula seleccionada o botón de acceso rápido */}
       {selectedParticle ? (

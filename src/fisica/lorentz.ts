@@ -16,13 +16,21 @@ export function vectorLength(v: Vector3D): number {
   return Math.hypot(v.x, v.y, v.z);
 }
 
+export type LorentzFieldConfig =
+  | 'uniform'
+  | 'velocity_selector'
+  | 'cyclotron'
+  | 'magnetic_bottle'
+  | 'drift'
+  | 'earth_dipole';
+
 /**
  * Calculates E and B field at a given 3D position based on configuration
  */
 export function evaluateFields(
   pos: Vector3D,
   time: number,
-  config: 'uniform' | 'velocity_selector' | 'cyclotron' | 'magnetic_bottle' | 'drift',
+  config: LorentzFieldConfig,
   baseE: Vector3D,
   baseB: Vector3D
 ): { E: Vector3D; B: Vector3D } {
@@ -83,6 +91,26 @@ export function evaluateFields(
     };
   }
 
+  if (config === 'earth_dipole') {
+    // Dipolo magnético terrestre centrado en (0,0,0) con eje Norte-Sur vertical en Y: m = (0, -M, 0).
+    // En el ecuador (y = 0) las líneas de B apuntan hacia +Y (Norte geográfico) y cumplen ∇·B = 0 para r > R_E.
+    // El control B_z regula la intensidad del escudo planetario (2.0 T => M = 420 T·m³; 0.0 T => sin escudo).
+    const scale = baseB.z / 2.0;
+    const M = 420 * scale;
+    const rRaw = Math.hypot(pos.x, pos.y, pos.z);
+    const r = Math.max(3.2, rRaw);
+    const r2 = r * r;
+    const r5 = r2 * r2 * r;
+    return {
+      E: { x: 0, y: 0, z: 0 },
+      B: {
+        x: (-3 * M * pos.x * pos.y) / r5,
+        y: (M * (pos.x * pos.x + pos.z * pos.z - 2 * pos.y * pos.y)) / r5,
+        z: (-3 * M * pos.y * pos.z) / r5
+      }
+    };
+  }
+
   return { E: { ...baseE }, B: { ...baseB } };
 }
 
@@ -94,7 +122,7 @@ export function borisStep(
   particle: Particle3D,
   dt: number,
   time: number,
-  config: 'uniform' | 'velocity_selector' | 'cyclotron' | 'magnetic_bottle' | 'drift',
+  config: LorentzFieldConfig,
   baseE: Vector3D,
   baseB: Vector3D
 ): void {
@@ -163,7 +191,7 @@ export function borisStep(
 export function calculateLorentzForce(
   particle: Particle3D,
   time: number,
-  config: 'uniform' | 'velocity_selector' | 'cyclotron' | 'magnetic_bottle' | 'drift',
+  config: LorentzFieldConfig,
   baseE: Vector3D,
   baseB: Vector3D
 ): Vector3D {

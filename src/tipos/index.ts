@@ -85,7 +85,13 @@ export interface ElectrostaticsSettings {
 export interface Lorentz3DSettings {
   eField: Vector3D;
   bField: Vector3D;
-  fieldConfiguration: 'uniform' | 'velocity_selector' | 'cyclotron' | 'magnetic_bottle' | 'drift';
+  fieldConfiguration:
+    | 'uniform'
+    | 'velocity_selector'
+    | 'cyclotron'
+    | 'magnetic_bottle'
+    | 'drift'
+    | 'earth_dipole';
   showVectorsOnParticle: boolean;
   showFieldVectors: boolean;
   timeStep: number;
